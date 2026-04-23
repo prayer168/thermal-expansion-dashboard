@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>溫度改變對物質的體積有何影響</title>
+<style>
+/* ===== 基礎 ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2980b9;--green:#27ae60;--orange:#e67e22;--purple:#8e44ad;
+  --red:#e74c3c;--teal:#16a085;--yellow:#f39c12;
+  --bg:#f0f6ff;--card:#fff;--text:#2c3e50;--sub:#5d6d7e;
+}
+html{scroll-behavior:smooth}
+body{font-family:"微軟正黑體","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-size:16px;line-height:1.7;background:var(--bg);color:var(--text)}
+
+/* ===== 導覽列 ===== */
+nav{position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);
+  box-shadow:0 2px 12px rgba(0,0,0,0.1);
+  display:flex;align-items:center;gap:0;overflow-x:auto;padding:0 16px}
+nav a{display:block;padding:14px 18px;color:var(--sub);text-decoration:none;
+  font-size:0.88em;font-weight:bold;white-space:nowrap;border-bottom:3px solid transparent;
+  transition:all .2s}
+nav a:hover,nav a.active{color:var(--blue);border-bottom-color:var(--blue)}
+.nav-logo{font-size:1em;font-weight:bold;color:var(--blue);margin-right:12px;white-space:nowrap}
+
+/* ===== 英雄區 ===== */
+#hero{
+  background:linear-gradient(135deg,#1a3a5c 0%,#2980b9 50%,#27ae60 100%);
+  color:#fff;padding:56px 24px 48px;text-align:center;position:relative;overflow:hidden}
+#hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.08) 0%,transparent 60%)}
+.hero-title{font-size:clamp(1.5em,4vw,2.4em);font-weight:bold;letter-spacing:2px;margin-bottom:12px}
+.hero-sub{font-size:1.05em;opacity:.88;max-width:600px;margin:0 auto 28px}
+.hero-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:20px;padding:5px 16px;font-size:0.85em}
+
+/* ===== 版型容器 ===== */
+.section{padding:48px 24px;max-width:1100px;margin:0 auto}
+.section-title{font-size:1.4em;font-weight:bold;color:var(--blue);
+  margin-bottom:28px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:2px;
+  background:linear-gradient(90deg,var(--blue),transparent)}
+
+/* ===== 卡片網格 ===== */
+.grid{display:grid;gap:20px}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:var(--card);border-radius:16px;padding:24px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.07);border:1px solid #e8edf5;
+  transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,0.12)}
+.card-icon{font-size:2.4em;margin-bottom:12px}
+.card h3{font-size:1.1em;margin-bottom:8px}
+.card p{font-size:0.93em;color:var(--sub);line-height:1.8}
+
+/* ===== 概念卡片顏色 ===== */
+.c-blue{border-top:4px solid var(--blue)}
+.c-green{border-top:4px solid var(--green)}
+.c-orange{border-top:4px solid var(--orange)}
+.c-purple{border-top:4px solid var(--purple)}
+.c-red{border-top:4px solid var(--red)}
+.c-teal{border-top:4px solid var(--teal)}
+
+/* ===== 分隔區塊底色 ===== */
+.bg-light{background:#f7faff}
+.bg-green{background:#f0faf4}
+.bg-orange{background:#fff8f0}
+
+/* ===== 熱脹冷縮動畫示意 ===== */
+#anim-section{background:#1a2a3a;padding:48px 24px}
+#anim-section .section-title{color:#7ec8f5}
+#anim-section .section-title::after{background:linear-gradient(90deg,#7ec8f5,transparent)}
+.anim-wrap{max-width:900px;margin:0 auto}
+.temp-slider-wrap{text-align:center;margin-bottom:32px}
+.temp-label{font-size:1.1em;color:#7ec8f5;margin-bottom:12px;font-weight:bold}
+#tempSlider{width:min(400px,90%);-webkit-appearance:none;appearance:none;
+  height:10px;border-radius:5px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,#2980b9,#e74c3c)}
+#tempSlider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;
+  border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(0,0,0,0.4);cursor:pointer}
+.temp-val{font-size:2em;font-weight:bold;color:#fff;margin-top:8px}
+.temp-val span{font-size:0.5em;color:#aaa}
+
+.matter-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:8px}
+.matter-box{text-align:center;color:#fff}
+.matter-box label{font-size:0.9em;color:#aac;margin-bottom:8px;display:block;font-weight:bold}
+.matter-svg-wrap{width:120px;height:120px;margin:0 auto;position:relative}
+
+/* 固體格子 */
+.solid-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:10px;
+  background:#1e3a5a;border-radius:8px;transition:all .3s;width:100%;height:100%;
+  align-content:center;justify-content:center}
+.solid-dot{background:#5dade2;border-radius:3px;width:100%;aspect-ratio:1;
+  transition:all .3s}
+
+/* 液體 */
+.liquid-wrap{width:100%;height:100%;position:relative;background:#1e3a5a;
+  border-radius:8px;overflow:hidden}
+.liquid-surface{position:absolute;bottom:0;left:0;right:0;
+  background:rgba(82,190,128,0.8);transition:height .4s ease;border-radius:0 0 8px 8px}
+.liquid-dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);
+  animation:liquidMove 2s infinite ease-in-out}
+@keyframes liquidMove{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* 氣體 */
+.gas-wrap{width:100%;height:100%;position:relative;background:#1e3a5a;
+  border-radius:8px;overflow:hidden}
+.gas-dot{position:absolute;border-radius:50%;background:rgba(243,156,18,0.7);
+  transition:all .4s;animation:gasFloat 1.5s infinite alternate ease-in-out}
+@keyframes gasFloat{from{transform:translate(0,0)}to{transform:translate(4px,-4px)}}
+
+.matter-info{margin-top:10px;font-size:0.85em;color:#7fc;font-weight:bold}
+.change-badge{display:inline-block;background:rgba(255,255,255,.15);
+  border-radius:12px;padding:2px 10px;margin-top:4px;font-size:0.8em;color:#fff}
+
+/* ===== 比較表格 ===== */
+.compare-table{width:100%;border-collapse:collapse;font-size:0.95em}
+.compare-table th{background:var(--blue);color:#fff;padding:12px 16px;text-align:center}
+.compare-table td{padding:11px 16px;text-align:center;border-bottom:1px solid #e0e8f0}
+.compare-table tr:nth-child(even) td{background:#f5f9ff}
+.rank-bar{display:inline-flex;gap:3px;align-items:center}
+.rank-bar span{width:14px;height:14px;border-radius:3px;display:inline-block}
+.bar-full{background:var(--blue)}
+.bar-mid{background:#a9cce3}
+.bar-low{background:#d6e8f5}
+
+/* ===== 生活應用卡片 ===== */
+.app-card{background:var(--card);border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.08);transition:transform .2s}
+.app-card:hover{transform:translateY(-4px)}
+.app-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:3.5em}
+.app-body{padding:16px}
+.app-body h4{font-size:1em;margin-bottom:6px;color:var(--text)}
+.app-body p{font-size:0.86em;color:var(--sub);line-height:1.7}
+.app-tag{display:inline-block;font-size:0.75em;padding:2px 10px;border-radius:10px;
+  margin-top:8px;font-weight:bold}
+
+/* ===== 溫度計動畫 ===== */
+.thermo-demo{display:flex;align-items:flex-end;justify-content:center;gap:40px;flex-wrap:wrap;margin:20px 0}
+.thermo-unit{text-align:center}
+.thermo-unit label{display:block;margin-bottom:8px;font-weight:bold;font-size:.9em;color:var(--sub)}
+.thermo-svg{width:50px;height:160px}
+
+/* ===== 實驗卡 ===== */
+.exp-card{background:linear-gradient(135deg,#1a2a3a,#2c3e50);
+  color:#fff;border-radius:16px;padding:28px;margin-bottom:20px}
+.exp-card h3{color:#7ec8f5;margin-bottom:14px;font-size:1.1em}
+.exp-steps{list-style:none;counter-reset:step}
+.exp-steps li{counter-increment:step;padding:8px 0 8px 44px;position:relative;
+  border-bottom:1px solid rgba(255,255,255,.08);font-size:.93em;color:#dde}
+.exp-steps li::before{content:counter(step);position:absolute;left:0;top:6px;
+  width:28px;height:28px;background:var(--blue);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.85em}
+.exp-note{background:rgba(255,193,7,.15);border-left:3px solid #f39c12;
+  padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px;font-size:.88em;color:#ffd}
+
+/* ===== 關鍵詞彙 ===== */
+.vocab-grid{display:flex;flex-wrap:wrap;gap:12px}
+.vocab-item{background:var(--card);border-radius:10px;padding:12px 18px;
+  box-shadow:0 1px 8px rgba(0,0,0,.07);border-left:4px solid var(--blue);
+  min-width:200px;flex:1}
+.vocab-item:nth-child(2n){border-left-color:var(--green)}
+.vocab-item:nth-child(3n){border-left-color:var(--orange)}
+.vocab-item:nth-child(4n){border-left-color:var(--purple)}
+.vocab-term{font-weight:bold;font-size:1em;margin-bottom:4px}
+.vocab-def{font-size:.86em;color:var(--sub)}
+
+/* ===== 快速測驗入口 ===== */
+.quiz-cta{background:linear-gradient(135deg,var(--blue),var(--green));
+  border-radius:18px;padding:36px 28px;text-align:center;color:#fff;margin-top:16px}
+.quiz-cta h3{font-size:1.4em;margin-bottom:10px}
+.quiz-cta p{opacity:.9;margin-bottom:20px;font-size:.95em}
+.cta-btn{display:inline-block;background:#fff;color:var(--blue);
+  font-weight:bold;font-size:1.05em;padding:12px 36px;border-radius:30px;
+  cursor:pointer;border:none;font-family:inherit;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);transition:transform .2s}
+.cta-btn:hover{transform:scale(1.05)}
+
+/* ===== 頁尾 ===== */
+footer{background:#1a2a3a;color:#7a8fa6;text-align:center;
+  padding:24px;font-size:.85em}
+
+/* ===== RWD ===== */
+@media(max-width:640px){
+  .hero-title{font-size:1.4em}
+  nav a{padding:12px 10px;font-size:.8em}
+  .matter-svg-wrap{width:90px;height:90px}
+  .section{padding:32px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- 導覽列 -->
+<nav>
+  <span class="nav-logo">🌡️ 熱脹冷縮</span>
+  <a href="#concept">核心概念</a>
+  <a href="#anim-section">互動模擬</a>
+  <a href="#compare">比較表</a>
+  <a href="#applications">生活應用</a>
+  <a href="#experiment">小實驗</a>
+  <a href="#vocab">關鍵詞彙</a>
+  <a href="#quiz-entry">測驗</a>
+</nav>
+
+<!-- 英雄區 -->
+<div id="hero">
+  <div class="hero-title">🌡️ 溫度改變對物質的體積有何影響？</div>
+  <div class="hero-sub">探索固體、液體、氣體在溫度變化下的秘密——熱脹冷縮就藏在你的日常生活裡！</div>
+  <div class="hero-chips">
+    <span class="chip">📚 國小自然科</span>
+    <span class="chip">🔬 核心概念</span>
+    <span class="chip">💡 互動學習</span>
+    <span class="chip">🧪 生活應用</span>
+  </div>
+</div>
+
+<!-- ===== 核心概念 ===== -->
+<div id="concept" class="bg-light">
+<div class="section">
+  <div class="section-title">🔑 核心概念</div>
+  <div class="grid grid-3">
+
+    <div class="card c-blue">
+      <div class="card-icon">🌡️</div>
+      <h3>什麼是熱脹冷縮？</h3>
+      <p>物質受熱後，粒子運動加快、彼此之間距離增大，導致<strong>體積膨脹</strong>；遇冷後粒子運動減慢、距離縮小，體積<strong>收縮</strong>。這就是「熱脹冷縮」。</p>
+    </div>
+
+    <div class="card c-green">
+      <div class="card-icon">🧱💧💨</div>
+      <h3>三態都會熱脹冷縮</h3>
+      <p>固體、液體和氣體三種狀態的物質，受熱後都會膨脹，遇冷都會縮小。這是物質的共同特性，不分種類。</p>
+    </div>
+
+    <div class="card c-orange">
+      <div class="card-icon">📊</div>
+      <h3>膨脹程度不同</h3>
+      <p>三者膨脹的程度差異很大：<br>
+        <strong>氣體</strong> 膨脹最明顯<br>
+        <strong>液體</strong> 次之<br>
+        <strong>固體</strong> 膨脹最小，肉眼幾乎看不出來
+      </p>
+    </div>
+
+    <div class="card c-purple">
+      <div class="card-icon">⚗️</div>
+      <h3>固體：排列緊密變化小</h3>
+      <p>固體粒子排列緊密整齊，受熱後間距略微增大，因此整體體積變化很小，常需要精密儀器才能量測到差異。</p>
+    </div>
+
+    <div class="card c-teal">
+      <div class="card-icon">💧</div>
+      <h3>液體：自由流動變化中</h3>
+      <p>液體粒子可以自由移動，受熱後膨脹程度比固體大，因此被廣泛用於溫度計——液柱升降清楚表示溫度高低。</p>
+    </div>
+
+    <div class="card c-red">
+      <div class="card-icon">💨</div>
+      <h3>氣體：膨脹最明顯</h3>
+      <p>氣體粒子間距最大，受熱後活動範圍急速擴大，體積變化遠大於固體與液體，是日常生活中最容易觀察到的熱脹冷縮現象。</p>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== 互動模擬 ===== -->
+<div id="anim-section">
+<div class="section anim-wrap" style="max-width:900px">
+  <div class="section-title">🎛️ 互動模擬：拖動溫度看體積變化</div>
+
+  <div class="temp-slider-wrap">
+    <div class="temp-label">調整溫度</div>
+    <input type="range" id="tempSlider" min="0" max="100" value="25">
+    <div class="temp-val" id="tempDisplay">25 <span>°C</span></div>
+  </div>
+
+  <div class="matter-row">
+    <!-- 固體 -->
+    <div class="matter-box">
+      <label>🧱 固體（鐵塊）</label>
+      <div class="matter-svg-wrap" id="solidWrap">
+        <div class="solid-grid" id="solidGrid"></div>
+      </div>
+      <div class="matter-info">體積變化：<span id="solidPct">+0%</span></div>
+      <div class="change-badge" id="solidBadge">幾乎不變</div>
+    </div>
+
+    <!-- 液體 -->
+    <div class="matter-box">
+      <label>💧 液體（水）</label>
+      <div class="matter-svg-wrap" id="liquidWrap">
+        <div class="liquid-wrap">
+          <div class="liquid-surface" id="liquidSurface" style="height:60%">
+            <div class="liquid-dot" style="width:10px;height:10px;left:20%;top:20%;animation-delay:.3s"></div>
+            <div class="liquid-dot" style="width:8px;height:8px;left:55%;top:40%;animation-delay:.8s"></div>
+            <div class="liquid-dot" style="width:6px;height:6px;left:75%;top:15%;animation-delay:.1s"></div>
+          </div>
+        </div>
+      </div>
+      <div class="matter-info">體積變化：<span id="liquidPct">+0%</span></div>
+      <div class="change-badge" id="liquidBadge">略微膨脹</div>
+    </div>
+
+    <!-- 氣體 -->
+    <div class="matter-box">
+      <label>💨 氣體（空氣）</label>
+      <div class="matter-svg-wrap" id="gasWrap">
+        <div class="gas-wrap" id="gasWrap2">
+          <div class="gas-dot" style="width:14px;height:14px;left:15%;top:20%;animation-duration:1.2s"></div>
+          <div class="gas-dot" style="width:10px;height:10px;left:50%;top:55%;animation-duration:1.8s;animation-delay:.4s"></div>
+          <div class="gas-dot" style="width:12px;height:12px;left:72%;top:25%;animation-duration:1.5s;animation-delay:.2s"></div>
+          <div class="gas-dot" style="width:8px;height:8px;left:30%;top:70%;animation-duration:2s;animation-delay:.6s"></div>
+          <div class="gas-dot" style="width:11px;height:11px;left:60%;top:10%;animation-duration:1.3s;animation-delay:.9s"></div>
+        </div>
+      </div>
+      <div class="matter-info">體積變化：<span id="gasPct">+0%</span></div>
+      <div class="change-badge" id="gasBadge">明顯膨脹</div>
+    </div>
+  </div>
+
+  <p style="text-align:center;color:#7a8fa6;font-size:.85em;margin-top:20px">
+    ※ 以 25°C 為基準，動畫示意三種物質熱脹冷縮的相對程度
+  </p>
+</div>
+</div>
+
+<!-- ===== 比較表格 ===== -->
+<div id="compare">
+<div class="section">
+  <div class="section-title">📊 三態物質比較表</div>
+  <div style="overflow-x:auto">
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>物質狀態</th>
+        <th>粒子排列</th>
+        <th>受熱膨脹程度</th>
+        <th>膨脹程度示意</th>
+        <th>代表例子</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>🧱 固體</strong></td>
+        <td>緊密、整齊</td>
+        <td>最小</td>
+        <td>
+          <div class="rank-bar">
+            <span class="bar-full"></span><span class="bar-low"></span><span class="bar-low"></span>
+            <span class="bar-low"></span><span class="bar-low"></span>
+          </div>
+        </td>
+        <td>鐵軌、銅線、玻璃</td>
+      </tr>
+      <tr>
+        <td><strong>💧 液體</strong></td>
+        <td>較鬆散、可流動</td>
+        <td>中等</td>
+        <td>
+          <div class="rank-bar">
+            <span class="bar-full"></span><span class="bar-full"></span><span class="bar-mid"></span>
+            <span class="bar-low"></span><span class="bar-low"></span>
+          </div>
+        </td>
+        <td>水銀、酒精、水</td>
+      </tr>
+      <tr>
+        <td><strong>💨 氣體</strong></td>
+        <td>極鬆散、自由運動</td>
+        <td>最大</td>
+        <td>
+          <div class="rank-bar">
+            <span class="bar-full"></span><span class="bar-full"></span><span class="bar-full"></span>
+            <span class="bar-full"></span><span class="bar-full"></span>
+          </div>
+        </td>
+        <td>空氣、氮氣、水蒸氣</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div style="margin-top:32px">
+  <div class="section-title" style="font-size:1.1em">🌡️ 溫度計原理</div>
+  <div class="grid grid-2">
+    <div class="card c-teal">
+      <h3>💧 液體溫度計</h3>
+      <p>利用<strong>液體熱脹冷縮</strong>的原理。溫度升高→液體膨脹→液柱上升；溫度降低→液體收縮→液柱下降。水銀溫度計和酒精溫度計都是這個原理。</p>
+      <div class="thermo-demo">
+        <div class="thermo-unit">
+          <label>冷（低溫）</label>
+          <svg class="thermo-svg" viewBox="0 0 50 160">
+            <rect x="20" y="10" width="10" height="110" rx="5" fill="#dde" stroke="#999" stroke-width="1.5"/>
+            <rect x="21" y="90" width="8" height="30" rx="3" fill="#2980b9"/>
+            <circle cx="25" cy="130" r="12" fill="#2980b9" stroke="#1a6fa3" stroke-width="1.5"/>
+            <text x="25" y="8" text-anchor="middle" font-size="9" fill="#555">低</text>
+          </svg>
+        </div>
+        <div class="thermo-unit">
+          <label>熱（高溫）</label>
+          <svg class="thermo-svg" viewBox="0 0 50 160">
+            <rect x="20" y="10" width="10" height="110" rx="5" fill="#dde" stroke="#999" stroke-width="1.5"/>
+            <rect x="21" y="20" width="8" height="100" rx="3" fill="#e74c3c"/>
+            <circle cx="25" cy="130" r="12" fill="#e74c3c" stroke="#c0392b" stroke-width="1.5"/>
+            <text x="25" y="8" text-anchor="middle" font-size="9" fill="#555">高</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="card c-blue">
+      <h3>📏 固體的熱脹冷縮</h3>
+      <p>固體膨脹程度雖小，但在大型工程中不可忽視。鐵橋、鐵軌的接縫處會預留空隙（<strong>伸縮縫</strong>），讓金屬在夏天膨脹時有空間，避免互相擠壓變形。</p>
+      <div style="margin-top:16px;background:#f0f6ff;border-radius:10px;padding:14px;font-size:.9em">
+        <div style="display:flex;gap:20px;justify-content:center">
+          <div style="text-align:center">
+            <div style="font-size:1.8em">🌞</div>
+            <div style="background:#e74c3c;height:16px;width:80px;border-radius:4px;margin:6px auto"></div>
+            <div style="font-size:.8em;color:var(--sub)">夏天（膨脹）<br>縫隙變小</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:1.8em">❄️</div>
+            <div style="display:flex;gap:4px;margin:6px auto;width:fit-content">
+              <div style="background:#2980b9;height:16px;width:35px;border-radius:4px"></div>
+              <div style="background:#2980b9;height:16px;width:35px;border-radius:4px"></div>
+            </div>
+            <div style="font-size:.8em;color:var(--sub)">冬天（收縮）<br>縫隙變大</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== 生活應用 ===== -->
+<div id="applications" class="bg-green">
+<div class="section">
+  <div class="section-title">🏠 生活中的熱脹冷縮</div>
+  <div class="grid grid-3">
+
+    <div class="app-card">
+      <div class="app-img" style="background:#eaf4fb">🌡️</div>
+      <div class="app-body">
+        <h4>水銀／酒精溫度計</h4>
+        <p>液體受熱膨脹，液柱升高顯示溫度。是最早也最常見的熱脹冷縮應用之一。</p>
+        <span class="app-tag" style="background:#eaf4fb;color:var(--blue)">液體</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-img" style="background:#fef9e7">🚴</div>
+      <div class="app-body">
+        <h4>夏天輪胎容易爆胎</h4>
+        <p>輪胎內空氣受熱膨脹，壓力增大；若氣打太飽加上高溫，就可能爆胎。夏天要少充一點氣！</p>
+        <span class="app-tag" style="background:#fef9e7;color:var(--yellow)">氣體</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-img" style="background:#fdf2f8">🏗️</div>
+      <div class="app-body">
+        <h4>鐵橋、鐵軌的伸縮縫</h4>
+        <p>工程師預留縫隙，讓金屬夏天膨脹時有空間伸展，避免互相擠壓造成危險。</p>
+        <span class="app-tag" style="background:#fdf2f8;color:var(--purple)">固體</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-img" style="background:#eafaf1">🏓</div>
+      <div class="app-body">
+        <h4>凹陷乒乓球復原</h4>
+        <p>把凹陷的乒乓球放入熱水，球內氣體受熱膨脹，就能把球撐圓恢復原狀。</p>
+        <span class="app-tag" style="background:#eafaf1;color:var(--green)">氣體</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-img" style="background:#fdf8f0">🫙</div>
+      <div class="app-body">
+        <h4>熱水沖金屬瓶蓋</h4>
+        <p>打不開的金屬瓶蓋用熱水沖一沖，金屬受熱膨脹，就比較容易轉開了。</p>
+        <span class="app-tag" style="background:#fdf8f0;color:var(--orange)">固體</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-img" style="background:#f4f6f7">🌉</div>
+      <div class="app-body">
+        <h4>電線的鬆弛設計</h4>
+        <p>電線在夏天因受熱膨脹而稍微下垂，工程師安裝時故意讓電線鬆一些，以防冬天收縮後斷裂。</p>
+        <span class="app-tag" style="background:#f4f6f7;color:var(--sub)">固體</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== 小實驗 ===== -->
+<div id="experiment" class="bg-orange">
+<div class="section">
+  <div class="section-title">🧪 動手做小實驗</div>
+  <div class="grid grid-2">
+
+    <div class="exp-card">
+      <h3>🏓 實驗一：乒乓球復原</h3>
+      <ul class="exp-steps">
+        <li>準備一顆凹陷的乒乓球</li>
+        <li>燒一杯熱水（約 60–70°C）</li>
+        <li>將乒乓球放入熱水中，靜置 1–2 分鐘</li>
+        <li>觀察乒乓球的形狀變化</li>
+        <li>取出後與原本的凹陷比較</li>
+      </ul>
+      <div class="exp-note">💡 觀察重點：球內空氣受熱膨脹，從內部把凹陷撐回去，說明氣體熱脹效果明顯。</div>
+    </div>
+
+    <div class="exp-card">
+      <h3>🫙 實驗二：氣球套瓶口</h3>
+      <ul class="exp-steps">
+        <li>準備一個空玻璃瓶和一個小氣球</li>
+        <li>把氣球套在玻璃瓶口</li>
+        <li>將瓶子放入熱水盆中</li>
+        <li>觀察氣球的變化</li>
+        <li>再移到冷水盆中，再觀察一次</li>
+      </ul>
+      <div class="exp-note">💡 觀察重點：熱水讓瓶內空氣膨脹，氣球鼓起；冷水讓空氣收縮，氣球癟下去。完美展示氣體熱脹冷縮！</div>
+    </div>
+
+    <div class="exp-card">
+      <h3>💧 實驗三：彩色水溫度計</h3>
+      <ul class="exp-steps">
+        <li>準備透明細吸管、黏土、小玻璃瓶</li>
+        <li>瓶內裝滿染色的水，插入吸管，用黏土密封瓶口</li>
+        <li>用手握住瓶身（體溫加熱）</li>
+        <li>觀察吸管內水柱高度</li>
+        <li>放開手後再觀察水柱變化</li>
+      </ul>
+      <div class="exp-note">💡 觀察重點：手溫讓水膨脹，水柱上升；放手後冷卻，水柱下降——這就是液體溫度計的原理！</div>
+    </div>
+
+    <div class="exp-card">
+      <h3>🪙 實驗四：硬幣卡環</h3>
+      <ul class="exp-steps">
+        <li>找一個恰好卡住硬幣的金屬環</li>
+        <li>先確認硬幣無法通過金屬環</li>
+        <li>用熱水加熱金屬環約 30 秒</li>
+        <li>立刻再試試硬幣能否通過</li>
+        <li>等金屬環冷卻後再試一次</li>
+      </ul>
+      <div class="exp-note">💡 觀察重點：金屬環受熱後內徑略微增大（固體膨脹），硬幣就能通過，說明固體也有熱脹冷縮，只是幅度較小。</div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== 關鍵詞彙 ===== -->
+<div id="vocab">
+<div class="section">
+  <div class="section-title">📖 關鍵詞彙</div>
+  <div class="vocab-grid">
+    <div class="vocab-item">
+      <div class="vocab-term">熱脹冷縮</div>
+      <div class="vocab-def">物質受熱體積膨脹、遇冷體積縮小的現象</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">體積</div>
+      <div class="vocab-def">物質所佔據的空間大小</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">膨脹</div>
+      <div class="vocab-def">受熱後體積變大的過程</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">收縮</div>
+      <div class="vocab-def">遇冷後體積變小的過程</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">固體</div>
+      <div class="vocab-def">形狀固定、體積固定的物質狀態（如鐵、玻璃）</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">液體</div>
+      <div class="vocab-def">形狀不固定但體積固定的物質狀態（如水、水銀）</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">氣體</div>
+      <div class="vocab-def">形狀與體積皆不固定的物質狀態（如空氣）</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">伸縮縫</div>
+      <div class="vocab-def">橋梁、鐵軌接縫預留的空隙，預防熱脹時損壞</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">溫度計</div>
+      <div class="vocab-def">利用液體熱脹冷縮測量溫度的儀器</div>
+    </div>
+    <div class="vocab-item">
+      <div class="vocab-term">壓力</div>
+      <div class="vocab-def">氣體膨脹時對容器壁產生的推力（如輪胎內壓）</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== 測驗入口 ===== -->
+<div id="quiz-entry">
+<div class="section">
+  <div class="quiz-cta">
+    <h3>📝 準備好了嗎？來挑戰測驗吧！</h3>
+    <p>包含是非題、選擇題、填充題和科普閱讀題，共 80 分。<br>看看你學會了多少！</p>
+    <button class="cta-btn" onclick="startQuiz()">開始測驗 →</button>
+  </div>
+</div>
+</div>
+
+<!-- 內嵌測驗（預設隱藏） -->
+<div id="quiz-panel" style="display:none;background:#f7faff;padding:32px 24px">
+  <div style="max-width:860px;margin:0 auto">
+    <div style="text-align:right;margin-bottom:16px">
+      <button onclick="closeQuiz()" style="background:#e74c3c;color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-family:inherit">✕ 關閉測驗</button>
+    </div>
+    <iframe id="quizFrame" src="quiz.html" style="width:100%;height:90vh;border:none;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,0.1)"></iframe>
+  </div>
+</div>
+
+<footer>
+  <p>🌡️ 溫度改變對物質的體積有何影響　｜　國小自然科學習儀表板</p>
+  <p style="margin-top:6px;opacity:.6">固體・液體・氣體　熱脹冷縮　體積變化</p>
+</footer>
+
+<script>
+// ===== 互動模擬滑桿 =====
+const slider = document.getElementById('tempSlider');
+const tempDisplay = document.getElementById('tempDisplay');
+
+function updateAnim(temp) {
+  tempDisplay.innerHTML = `${temp} <span>°C</span>`;
+  const base = 25;
+  const diff = temp - base; // -25 ~ +75
+
+  // 固體：格子間距 + 整體縮放
+  const solidChange = (diff * 0.06).toFixed(1);
+  document.getElementById('solidPct').textContent =
+    (diff >= 0 ? '+' : '') + solidChange + '%';
+  document.getElementById('solidBadge').textContent =
+    diff > 10 ? '略微膨脹' : diff < -10 ? '略微收縮' : '幾乎不變';
+  const solidGrid = document.getElementById('solidGrid');
+  const gap = Math.max(0.5, 3 + diff * 0.18);
+  solidGrid.style.gap = gap + 'px';
+  // 整個格子容器縮放讓視覺更明顯
+  const solidScale = Math.min(1.22, Math.max(0.82, 1 + diff * 0.003));
+  solidGrid.style.transform = `scale(${solidScale})`;
+
+  // 液體：水位高低變化加大
+  const liquidChange = (diff * 0.35).toFixed(1);
+  document.getElementById('liquidPct').textContent =
+    (diff >= 0 ? '+' : '') + liquidChange + '%';
+  const lh = Math.min(97, Math.max(15, 58 + diff * 0.52));
+  document.getElementById('liquidSurface').style.height = lh + '%';
+  document.getElementById('liquidBadge').textContent =
+    diff > 10 ? '明顯膨脹' : diff < -10 ? '明顯收縮' : '略微' + (diff >= 0 ? '膨脹' : '收縮');
+
+  // 氣體：粒子大幅擴散＋加速
+  const gasChange = (diff * 1.2).toFixed(1);
+  document.getElementById('gasPct').textContent =
+    (diff >= 0 ? '+' : '') + gasChange + '%';
+  const gasWrap = document.getElementById('gasWrap2');
+  const scale = Math.min(2.8, Math.max(0.5, 1 + diff * 0.024));
+  const brightness = Math.min(1.8, Math.max(0.5, 1 + diff * 0.012));
+  gasWrap.style.filter = `brightness(${brightness})`;
+  gasWrap.querySelectorAll('.gas-dot').forEach((d, i) => {
+    const s = scale + (i % 3) * 0.08;
+    d.style.transform = `scale(${s})`;
+    d.style.animationDuration = Math.max(0.3, 1.5 - diff * 0.015) + 's';
+    // 高溫時粒子顏色偏紅
+    const r = Math.min(255, 243 + diff * 0.16);
+    const g = Math.max(80, 156 - diff * 1.0);
+    const b = Math.max(20, 18 - diff * 0.1);
+    d.style.background = `rgba(${r},${g},${b},0.85)`;
+  });
+  document.getElementById('gasBadge').textContent =
+    diff > 20 ? '大幅膨脹🔥' : diff > 5 ? '明顯膨脹' : diff < -15 ? '明顯收縮❄️' : diff < -5 ? '略微收縮' : '幾乎不變';
+}
+
+// 建立固體格子
+const sg = document.getElementById('solidGrid');
+for(let i=0;i<16;i++){
+  const d = document.createElement('div');
+  d.className='solid-dot';
+  sg.appendChild(d);
+}
+
+slider.addEventListener('input', e => updateAnim(+e.target.value));
+updateAnim(25);
+
+// ===== 導覽列 active =====
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('nav a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, {threshold:0.4});
+sections.forEach(s => observer.observe(s));
+
+// ===== 測驗開關 =====
+function startQuiz(){
+  document.getElementById('quiz-panel').style.display='block';
+  document.getElementById('quiz-panel').scrollIntoView({behavior:'smooth'});
+}
+function closeQuiz(){
+  document.getElementById('quiz-panel').style.display='none';
+}
+</script>
+</body>
+</html>
